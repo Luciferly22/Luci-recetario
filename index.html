@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Recetario Inteligente</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0F1115;
+      --card: #181B22;
+      --card-2: #202530;
+      --border: #262B36;
+      --text: #F9FAFB;
+      --muted: #9CA3AF;
+      --accent: #FF7A00;
+      --accent-soft: rgba(255, 122, 0, 0.16);
+      --danger: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom));
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 3px 0 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0F1115;
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-accent-outline {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(255, 122, 0, 0.45);
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .recipe-card {
+      cursor: pointer;
+    }
+
+    .recipe-card:hover {
+      border-color: rgba(255, 122, 0, 0.5);
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .recipe-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+
+    .recipe-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .detail-title {
+      font-size: 25px;
+      font-weight: 800;
+      margin: 10px 0 16px;
+    }
+
+    .scaler-box {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .scaler-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 8px;
+      margin-top: 12px;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: none;
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .portion-num {
+      font-size: 25px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .portion-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .mult-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mult-chip {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mult-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    h2.section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .ing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .ing-row:last-child {
+      border-bottom: none;
+    }
+
+    .amount-pill {
+      background: var(--card-2);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0F1115;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-text {
+      color: #E5E7EB;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 50;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .modal-backdrop.open {
+      display: block;
+    }
+
+    .paste-box {
+      background: var(--card);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .paste-box.open {
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ing-edit-row {
+      display: grid;
+      grid-template-columns: 2fr 0.9fr 0.9fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .ing-edit-row input {
+      margin-bottom: 0;
+      padding: 10px 8px;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="app">
+      <div class="header">
+        <button class="btn btn-ghost" onclick="cerrarModal()">✕</button>
+        <strong id="modalTitle" style="font-size: 18px;">Nueva Receta</strong>
+        <button class="btn btn-primary" onclick="guardarReceta()">Guardar</button>
+      </div>
+
+      <button type="button" class="btn btn-accent-outline" onclick="togglePasteBox()">
+        📋 Pegar receta desde texto (Auto-rellenar)
+      </button>
+
+      <div class="paste-box" id="pasteBox">
+        <label for="textoCrudo">Pega aquí la receta completa (título, ingredientes con cantidades y pasos):</label>
+        <textarea
+          id="textoCrudo"
+          style="background: var(--bg); min-height: 140px;"
+          placeholder="Ejemplo:
+Queque de limón
+Porciones: 8
+
+Ingredientes:
+300 g harina
+200 g azúcar
+3 huevos
+150 ml leche
+100 ml aceite
+
+Preparación:
+Precalentar el horno a 180°C.
+Mezclar los ingredientes húmedos y luego agregar la harina.
+Hornear por 40 minutos."
+        ></textarea>
+        <div class="row-between">
+          <button type="button" class="btn btn-ghost" onclick="togglePasteBox()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="procesarTextoReceta()">Procesar y rellenar</button>
+        </div>
+      </div>
+
+      <label for="fTitulo">Nombre de la receta</label>
+      <input id="fTitulo" type="text" placeholder="Ej: Queque casero o Arroz graneado" />
+
+      <div class="form-grid-2">
+        <div>
+          <label for="fPorciones">Porciones base</label>
+          <input id="fPorciones" type="number" min="1" step="any" value="4" />
+        </div>
+        <div>
+          <label for="fTiempo">Tiempo estimado</label>
+          <input id="fTiempo" type="text" placeholder="30 min" value="30 min" />
+        </div>
+      </div>
+
+      <label for="fCategoria">Categoría</label>
+      <input id="fCategoria" type="text" placeholder="Repostería, Almuerzo, Económica..." value="General" />
+
+      <div class="row-between" style="margin-bottom: 8px;">
+        <label style="margin: 0;">Ingredientes</label>
+        <button type="button" class="btn btn-ghost" style="padding: 6px 10px; font-size: 12px;" onclick="agregarFilaIngrediente()">
+          + Ingrediente
+        </button>
+      </div>
+      <div id="fIngredientesLista"></div>
+
+      <label for="fPasos" style="margin-top: 14px;">Pasos de preparación (uno por línea)</label>
+      <textarea id="fPasos" placeholder="Escribe o pega aquí los pasos de la receta..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'luci_recetario_v2';
+
+    const RECETAS_INICIALES = [
+      {
+        id: '1',
+        titulo: 'Queque Casero de Vainilla',
+        categoria: 'Repostería',
+        tiempo: '45 min',
+        porcionesBase: 8,
+        ingredientes: [
+          { id: 'a1', nombre: 'Harina sin polvos de hornear', cantidad: 300, unidad: 'g' },
+          { id: 'a2', nombre: 'Azúcar', cantidad: 200, unidad: 'g' },
+          { id: 'a3', nombre: 'Huevos', cantidad: 3, unidad: 'und' },
+          { id: 'a4', nombre: 'Leche', cantidad: 180, unidad: 'ml' },
+          { id: 'a5', nombre: 'Aceite o mantequilla derretida', cantidad: 100, unidad: 'ml' },
+          { id: 'a6', nombre: 'Polvos de hornear', cantidad: 2, unidad: 'cdtas' }
+        ],
+        pasos: [
+          'Precalienta el horno a 180°C.',
+          'Bate los huevos con el azúcar hasta que espumen y aclaren.',
+          'Agrega el aceite y alterna harina (con polvos de hornear) y leche.',
+          'Vierte en un molde engrasado y hornea unos 35-40 minutos hasta que un palillo salga limpio.'
+        ]
+      },
+      {
+        id: '2',
+        titulo: 'Fideos Cremosos con Queso',
+        categoria: 'Almuerzo',
+        tiempo: '20 min',
+        porcionesBase: 2,
+        ingredientes: [
+          { id: 'b1', nombre: 'Pasta / Fideos', cantidad: 250, unidad: 'g' },
+          { id: 'b2', nombre: 'Ajo picado', cantidad: 2, unidad: 'dientes' },
+          { id: 'b3', nombre: 'Crema de leche o leche', cantidad: 180, unidad: 'ml' },
+          { id: 'b4', nombre: 'Queso rallado', cantidad: 60, unidad: 'g' }
+        ],
+        pasos: [
+          'Cuece la pasta en agua hirviendo con sal hasta que esté al dente.',
+          'Saltea suavemente el ajo en un poco de aceite o mantequilla.',
+          'Incorpora la crema y el queso hasta fundir, mezcla la pasta escurrida y sirve.'
+        ]
+      },
+      {
+        id: '3',
+        titulo: 'Mayonesa Casera',
+        categoria: 'Salsas',
+        tiempo: '10 min',
+        porcionesBase: 6,
+        ingredientes: [
+          { id: 'c1', nombre: 'Huevo entero a temperatura ambiente', cantidad: 1, unidad: 'und' },
+          { id: 'c2', nombre: 'Aceite vegetal o de oliva suave', cantidad: 200, unidad: 'ml' },
+          { id: 'c3', nombre: 'Jugo de limón o vinagre', cantidad: 1, unidad: 'cda' },
+          { id: 'c4', nombre: 'Sal', cantidad: 0.5, unidad: 'cdta' },
+          { id: 'c5', nombre: 'Diente de ajo pequeño (opcional)', cantidad: 1, unidad: 'diente' }
+        ],
+        pasos: [
+          'Coloca el huevo, la sal, el jugo de limón y el ajo en el vaso de la minipimer o licuadora.',
+          'Vierte el aceite encima.',
+          'Apoya el brazo de la batidora en el fondo y bate sin moverlo por 10 segundos hasta que emulsione.',
+          'Sube y baja suavemente hasta integrar todo el aceite y refrigera.'
+        ]
+      },
+      {
+        id: '4',
+        titulo: 'Lentejas Guisadas',
+        categoria: 'Económica',
+        tiempo: '45 min',
+        porcionesBase: 4,
+        ingredientes: [
+          { id: 'd1', nombre: 'Lentejas secas', cantidad: 300, unidad: 'g' },
+          { id: 'd2', nombre: 'Arroz blanco', cantidad: 80, unidad: 'g' },
+          { id: 'd3', nombre: 'Papa picada en cubos', cantidad: 1, unidad: 'und' },
+          { id: 'd4', nombre: 'Zanahoria rallada o picada', cantidad: 1, unidad: 'und' },
+          { id: 'd5', nombre: 'Cebolla picada', cantidad: 0.5, unidad: 'und' },
+          { id: 'd6', nombre: 'Diente de ajo', cantidad: 2, unidad: 'dientes' },
+          { id: 'd7', nombre: 'Comino y ají de color / pimentón', cantidad: 1, unidad: 'cdta' },
+          { id: 'd8', nombre: 'Agua o caldo', cantidad: 1200, unidad: 'ml' }
+        ],
+        pasos: [
+          'Haz un sofrito con la cebolla, ajo, zanahoria, comino y ají de color por 5 minutos.',
+          'Agrega las lentejas lavadas, la papa en cubos y el agua.',
+          'Cocina a fuego medio por 25 minutos, incorpora el arroz y cocina 15 minutos más hasta que espese.'
+        ]
+      },
+      {
+        id: '5',
+        titulo: 'Tortilla de Papas Económica',
+        categoria: 'Económica',
+        tiempo: '35 min',
+        porcionesBase: 4,
+        ingredientes: [
+          { id: 'e1', nombre: 'Papas medianas', cantidad: 4, unidad: 'und' },
+          { id: 'e2', nombre: 'Huevos', cantidad: 4, unidad: 'und' },
+          { id: 'e3', nombre: 'Cebolla en pluma', cantidad: 1, unidad: 'und' },
+          { id: 'e4', nombre: 'Aceite', cantidad: 3, unidad: 'cdas' },
+          { id: 'e5', nombre: 'Sal y pimienta', cantidad: 1, unidad: 'cdta' }
+        ],
+        pasos: [
+          'Pela y corta las papas en láminas finas.',
+          'Cocínalas en un sartén con aceite y la cebolla tapado a fuego bajo hasta que estén blandas.',
+          'Bate los huevos con sal, mezcla con las papas tibias y cuaja en el sartén 4 minutos por lado.'
+        ]
+      }
+    ];
+
+    let recetas = [];
+    let vista = 'lista';
+    let recetaActivaId = null;
+    let porcionesActuales = 1;
+    let editandoId = null;
+
+    function cargarDatos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          recetas = JSON.parse(raw);
+        } else {
+          recetas = [...RECETAS_INICIALES];
+          guardarDatos();
+        }
+      } catch (e) {
+        recetas = [...RECETAS_INICIALES];
+      }
+    }
+
+    function guardarDatos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recetas));
+      } catch (e) {
+        alert('No se pudo guardar en el almacenamiento local.');
+      }
+    }
+
+    function fmt(num) {
+      if (isNaN(num)) return '0';
+      const rounded = Math.round(num * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function togglePasteBox() {
+      const box = document.getElementById('pasteBox');
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        document.getElementById('textoCrudo').focus();
+      }
+    }
+
+    function parsearNumero(str) {
+      str = str.trim();
+      if (str.includes('/')) {
+        const partes = str.split(' ');
+        if (partes.length === 2 && partes[1].includes('/')) {
+          const [num, den] = partes[1].split('/');
+          return parseFloat(partes[0]) + (parseFloat(num) / parseFloat(den));
+        }
+        const [num, den] = str.split('/');
+        return parseFloat(num) / parseFloat(den);
+      }
+      return parseFloat(str.replace(',', '.'));
+    }
+
+    function procesarTextoReceta() {
+      const texto = document.getElementById('textoCrudo').value.trim();
+      if (!texto) {
+        alert('Pega primero el texto de una receta.');
+        return;
+      }
+
+      const lineas = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      let titulo = '';
+      let porciones = 4;
+      let seccion = 'inicio';
+      const ingredientesDetectados = [];
+      const pasosDetectados = [];
+
+      const unidadesRegex = /^(g|gr|gramos|kg|ml|l|litros|taza|tazas|cda|cdas|cucharada|cucharadas|cdta|cdtas|cucharadita|cucharaditas|und|unidades|unidad|diente|dientes|pizca|pizcas|sobre|sobres|lata|latas|rebanada|rebanadas)$/i;
+
+      lineas.forEach((linea, idx) => {
+        const limpia = linea.replace(/^[-•*]\s*/, '').trim();
+
+        const matchPorc = limpia.match(/porciones?\s*:?\s*(\d+)/i) || limpia.match(/para\s+(\d+)\s+(personas|porciones)/i);
+        if (matchPorc) {
+          porciones = parseInt(matchPorc[1], 10) || 4;
+          return;
+        }
+
+        if (/^ingredientes\s*:?$/i.test(limpia)) {
+          seccion = 'ingredientes';
+          return;
+        }
+        if (/^(preparaci[oó]n|pasos|instrucciones|elaboraci[oó]n|modo de preparaci[oó]n)\s*:?$/i.test(limpia)) {
+          seccion = 'pasos';
+          return;
+        }
+
+        if (idx === 0 && !/^\d/.test(limpia)) {
+          titulo = limpia;
+          return;
+        }
+
+        const matchIng = limpia.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?)\s*([a-zA-ZáéíóúñÁÉÍÓÚÑ]+)?\s*(?:de\s+)?(.+)$/);
+
+        if (seccion !== 'pasos' && matchIng && limpia.length < 75) {
+          const cant = parsearNumero(matchIng[1]);
+          const posibleUnidad = matchIng[2] || '';
+          const resto = matchIng[3] || '';
+
+          if (unidadesRegex.test(posibleUnidad)) {
+            ingredientesDetectados.push({
+              cantidad: isNaN(cant) ? 1 : cant,
+              unidad: posibleUnidad.toLowerCase(),
+              nombre: resto.trim()
+            });
+          } else {
+            ingredientesDetectados.push({
+              cantidad: isNaN(cant) ? 1 : cant,
+              unidad: 'und',
+              nombre: (posibleUnidad + ' ' + resto).trim()
+            });
+          }
+          return;
+        }
+
+        if (seccion === 'pasos' || limpia.length >= 25 || /^\d+[\.\)]\s+/.test(limpia)) {
+          const pasoSinNumero = limpia.replace(/^\d+[\.\)]\s*/, '');
+          pasosDetectados.push(pasoSinNumero);
+        } else if (!titulo) {
+          titulo = limpia;
+        }
+      });
+
+      if (titulo) document.getElementById('fTitulo').value = titulo;
+      document.getElementById('fPorciones').value = porciones;
+
+      if (ingredientesDetectados.length > 0) {
+        const cont = document.getElementById('fIngredientesLista');
+        cont.innerHTML = '';
+        ingredientesDetectados.forEach(ing => agregarFilaIngrediente(ing));
+      }
+
+      if (pasosDetectados.length > 0) {
+        document.getElementById('fPasos').value = pasosDetectados.join('\n');
+      }
+
+      document.getElementById('textoCrudo').value = '';
+      document.getElementById('pasteBox').classList.remove('open');
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+
+      if (vista === 'lista') {
+        app.innerHTML = `
+          <div class="header">
+            <div>
+              <div class="subtitle">LUCI.COMPANY</div>
+              <h1>Recetario Inteligente</h1>
+            </div>
+            <button class="btn btn-primary" onclick="abrirFormulario(null)">+ Nueva</button>
+          </div>
+
+          ${
+            recetas.length === 0
+              ? `<div class="empty-state">Aún no tienes recetas guardadas. Pulsa <strong>+ Nueva</strong> para agregar o pegar una.</div>`
+              : recetas.map(r => `
+                  <div class="card recipe-card" onclick="abrirDetalle('${r.id}')">
+                    <div class="row-between">
+                      <span class="badge">${escapeHtml(r.categoria || 'General')}</span>
+                      <div class="meta">
+                        <span>⏱ ${escapeHtml(r.tiempo || '20 min')}</span>
+                        <span>🍽 ${r.porcionesBase} porc.</span>
+                      </div>
+                    </div>
+                    <div class="recipe-title">${escapeHtml(r.titulo)}</div>
+                    <p class="recipe-sub">${r.ingredientes.length} ingredientes · Toca para escalar o editar</p>
+                  </div>
+                `).join('')
+          }
+        `;
+        return;
+      }
+
+      const receta = recetas.find(r => r.id === recetaActivaId);
+      if (!receta) {
+        vista = 'lista';
+        render();
+        return;
+      }
+
+      const factor = porcionesActuales / (receta.porcionesBase || 1);
+
+      app.innerHTML = `
+        <div class="header">
+          <button class="btn btn-ghost" onclick="volverLista()">← Volver</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" onclick="abrirFormulario('${receta.id}')">Editar</button>
+            <button class="btn btn-danger" onclick="eliminarReceta('${receta.id}')">Borrar</button>
+          </div>
+        </div>
+
+        <span class="badge">${escapeHtml(receta.categoria || 'General')}</span>
+        <div class="detail-title">${escapeHtml(receta.titulo)}</div>
+
+        <div class="scaler-box">
+          <div class="row-between">
+            <strong>⚡ Escalador de porciones</strong>
+            <span style="color: var(--accent); font-weight: 800; font-size: 13px;">
+              ${factor === 1 ? 'Original' : fmt(factor) + 'x'}
+            </span>
+          </div>
+
+          <div class="scaler-controls">
+            <button class="step-btn" onclick="cambiarPorciones(-1)">−</button>
+            <div>
+              <div class="portion-num">${fmt(porcionesActuales)}</div>
+              <div class="portion-lbl">porciones</div>
+            </div>
+            <button class="step-btn" onclick="cambiarPorciones(1)">+</button>
+          </div>
+
+          <div class="mult-grid">
+            ${[0.5, 1, 2, 3].map(m => {
+              const target = Math.max(1, Math.round((receta.porcionesBase || 1) * m * 10) / 10);
+              const active = Math.abs(porcionesActuales - target) < 0.01;
+              return `<button class="mult-chip ${active ? 'active' : ''}" onclick="setPorciones(${target})">${m}x (${fmt(target)})</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <h2 class="section-title">Ingredientes</h2>
+        <div class="card">
+          ${
+            receta.ingredientes.map(ing => {
+              const escalada = (parseFloat(ing.cantidad) || 0) * factor;
+              return `
+                <div class="ing-row">
+                  <span>${escapeHtml(ing.nombre)}</span>
+                  <span class="amount-pill">${fmt(escalada)} ${escapeHtml(ing.unidad || '')}</span>
+                </div>
+              `;
+            }).join('')
+          }
+        </div>
+
+        <h2 class="section-title">Preparación</h2>
+        <div class="card">
+          ${
+            receta.pasos.map((paso, idx) => `
+              <div class="step-item">
+                <div class="step-circle">${idx + 1}</div>
+                <div class="step-text">${escapeHtml(paso)}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+      `;
+    }
+
+    function abrirDetalle(id) {
+      const r = recetas.find(item => item.id === id);
+      if (!r) return;
+      recetaActivaId = id;
+      porcionesActuales = r.porcionesBase || 1;
+      vista = 'detalle';
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function volverLista() {
+      vista = 'lista';
+      recetaActivaId = null;
+      render();
+    }
+
+    function cambiarPorciones(delta) {
+      porcionesActuales = Math.max(1, Math.round((porcionesActuales + delta) * 10) / 10);
+      render();
+    }
+
+    function setPorciones(val) {
+      porcionesActuales = Math.max(0.5, val);
+      render();
+    }
+
+    function agregarFilaIngrediente(ing = { nombre: '', cantidad: '', unidad: 'g' }) {
+      const cont = document.getElementById('fIngredientesLista');
+      const div = document.createElement('div');
+      div.className = 'ing-edit-row';
+      div.innerHTML = `
+        <input type="text" class="ing-nombre" placeholder="Ingrediente" value="${escapeAttr(ing.nombre)}" />
+        <input type="number" step="any" class="ing-cant" placeholder="Cant." value="${escapeAttr(ing.cantidad)}" />
+        <input type="text" class="ing-unid" placeholder="g/ml/und" value="${escapeAttr(ing.unidad)}" />
+        <button type="button" class="btn btn-danger" style="padding: 9px 10px;" onclick="this.parentElement.remove()">✕</button>
+      `;
+      cont.appendChild(div);
+    }
+
+    function abrirFormulario(id) {
+      editandoId = id;
+      document.getElementById('pasteBox').classList.remove('open');
+      const cont = document.getElementById('fIngredientesLista');
+      cont.innerHTML = '';
+
+      if (id) {
+        const r = recetas.find(item => item.id === id);
+        if (!r) return;
+        document.getElementById('modalTitle').textContent = 'Modificar Receta';
+        document.getElementById('fTitulo').value = r.titulo;
+        document.getElementById('fPorciones').value = r.porcionesBase;
+        document.getElementById('fTiempo').value = r.tiempo;
+        document.getElementById('fCategoria').value = r.categoria;
+        r.ingredientes.forEach(ing => agregarFilaIngrediente(ing));
+        document.getElementById('fPasos').value = r.pasos.join('\n');
+      } else {
+        document.getElementById('modalTitle').textContent = 'Nueva Receta';
+        document.getElementById('fTitulo').value = '';
+        document.getElementById('fPorciones').value = '4';
+        document.getElementById('fTiempo').value = '30 min';
+        document.getElementById('fCategoria').value = 'General';
+        agregarFilaIngrediente();
+        document.getElementById('fPasos').value = '';
+      }
+
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function guardarReceta() {
+      const titulo = document.getElementById('fTitulo').value.trim();
+      if (!titulo) {
+        alert('Escribe un nombre para la receta.');
+        return;
+      }
+
+      const porcionesBase = Math.max(1, parseFloat(document.getElementById('fPorciones').value) || 1);
+      const tiempo = document.getElementById('fTiempo').value.trim() || '20 min';
+      const categoria = document.getElementById('fCategoria').value.trim() || 'General';
+
+      const filas = [...document.querySelectorAll('#fIngredientesLista .ing-edit-row')];
+      const ingredientes = filas
+        .map((fila, i) => ({
+          id: 'ing_' + Date.now() + '_' + i,
+          nombre: fila.querySelector('.ing-nombre').value.trim(),
+          cantidad: parseFloat(String(fila.querySelector('.ing-cant').value).replace(',', '.')) || 0,
+          unidad: fila.querySelector('.ing-unid').value.trim() || 'und'
+        }))
+        .filter(item => item.nombre !== '');
+
+      const pasos = document.getElementById('fPasos').value
+        .split('\n')
+        .map(p => p.trim())
+        .filter(p => p !== '');
+
+      const nueva = {
+        id: editandoId || String(Date.now()),
+        titulo,
+        porcionesBase,
+        tiempo,
+        categoria,
+        ingredientes,
+        pasos: pasos.length ? pasos : ['Preparar los ingredientes y cocinar al gusto.']
+      };
+
+      if (editandoId) {
+        recetas = recetas.map(r => (r.id === editandoId ? nueva : r));
+        porcionesActuales = nueva.porcionesBase;
+      } else {
+        recetas = [nueva, ...recetas];
+      }
+
+      guardarDatos();
+      cerrarModal();
+      render();
+    }
+
+    function eliminarReceta(id) {
+      if (!confirm('¿Eliminar esta receta?')) return;
+      recetas = recetas.filter(r => r.id !== id);
+      guardarDatos();
+      volverLista();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    cargarDatos();
+    render();
+  </script>
+</body>
+</html>
